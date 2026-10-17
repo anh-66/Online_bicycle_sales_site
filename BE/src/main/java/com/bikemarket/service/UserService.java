@@ -8,6 +8,7 @@ import com.bikemarket.enums.Role;
 import com.bikemarket.exception.ResourceNotFoundException;
 import com.bikemarket.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import jakarta.transaction.Transactional;
 
@@ -22,13 +23,18 @@ public class UserService implements IUserService {
   @Autowired
   private UserRepository userRepository;
 
+  @Autowired
+  private PasswordEncoder passwordEncoder;
+
   @Override
   public void saveUser(User user) {
+    user.setPassword(encodePasswordIfNeeded(user.getPassword()));
     userRepository.save(user);
   }
 
   @Override
   public void updateUser(User user) {
+    user.setPassword(encodePasswordIfNeeded(user.getPassword()));
     userRepository.save(user);
   }
 
@@ -65,7 +71,7 @@ public class UserService implements IUserService {
         request.getName().trim(),
         email,
         trimToEmpty(request.getPhone()),
-        request.getPassword(),
+        passwordEncoder.encode(request.getPassword()),
         Role.BUYER
     );
 
@@ -92,7 +98,7 @@ public class UserService implements IUserService {
         request.getName().trim(),
         request.getEmail().trim(),
         trimToEmpty(request.getPhone()),
-        request.getPassword(),
+        passwordEncoder.encode(request.getPassword()),
         request.getRole()
     );
 
@@ -115,7 +121,7 @@ public class UserService implements IUserService {
     user.setPhone(trimToEmpty(request.getPhone()));
     user.setRole(request.getRole());
     if (request.getPassword() != null && !request.getPassword().isBlank()) {
-      user.setPassword(request.getPassword());
+      user.setPassword(passwordEncoder.encode(request.getPassword()));
     }
 
     return mapToDTO(userRepository.save(user));
@@ -189,5 +195,11 @@ public class UserService implements IUserService {
 
   private String trimToEmpty(String value) {
     return value == null ? "" : value.trim();
+  }
+
+  private String encodePasswordIfNeeded(String password) {
+    return password != null && password.startsWith("$argon2")
+        ? password
+        : passwordEncoder.encode(password);
   }
 }

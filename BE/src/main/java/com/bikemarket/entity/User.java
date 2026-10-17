@@ -30,9 +30,7 @@ public class User {
   @Column(length = 15)
   private String phone;
 
-  // NOTE: Should I hash password
-  // @Column(name = "password_hash", nullable = false)
-  // private String passwordHash;
+  @JsonIgnore
   @Column(name = "password", nullable = false)
   private String password;
 

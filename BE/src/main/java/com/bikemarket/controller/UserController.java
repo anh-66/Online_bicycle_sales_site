@@ -7,6 +7,7 @@ import com.bikemarket.entity.User;
 import com.bikemarket.exception.ResourceNotFoundException;
 import com.bikemarket.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,6 +22,9 @@ public class UserController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @PostMapping("/register")
     public ResponseEntity<ApiResponse<UserDTO>> registerBuyer(@RequestBody BuyerRegisterRequest request) {
@@ -42,15 +46,25 @@ public class UserController {
             }
 
             User user = userService.findUserByEmail(email);
-            System.out.println(user);
             if (user == null) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                         .body(ApiResponse.error("Unauthorized", "Email không tồn tại"));
             }
 
-            if (!user.getPassword().equals(password)) {
+            String storedPassword = user.getPassword();
+            boolean argon2Hash = storedPassword.startsWith("$argon2");
+            boolean passwordMatches = argon2Hash
+                    ? passwordEncoder.matches(password, storedPassword)
+                    : storedPassword.equals(password);
+
+            if (!passwordMatches) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                         .body(ApiResponse.error("Unauthorized", "Mật khẩu không chính xác"));
+            }
+
+            if (!argon2Hash) {
+                user.setPassword(passwordEncoder.encode(password));
+                userService.updateUser(user);
             }
 
             Map<String, Object> userData = new HashMap<>();
@@ -109,6 +123,9 @@ public class UserController {
             throw new ResourceNotFoundException("User not found with ID: " + id);
         }
         user.setId(id);
+        if (user.getPassword() == null || user.getPassword().isBlank()) {
+            user.setPassword(existingUser.getPassword());
+        }
         userService.updateUser(user);
         return ResponseEntity.ok(user);
     }
