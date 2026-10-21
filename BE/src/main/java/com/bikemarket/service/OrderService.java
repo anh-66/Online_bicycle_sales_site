@@ -7,6 +7,7 @@ import com.bikemarket.enums.OrderStatus;
 import com.bikemarket.repository.OrderRepository;
 import com.bikemarket.repository.UserRepository;
 import com.bikemarket.repository.ProductRepository;
+import java.math.BigDecimal;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
@@ -23,15 +24,18 @@ public class OrderService implements IOrderService {
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
     private final IShippingService shippingService;
+    private final PlatformFeeService platformFeeService;
 
     public OrderService(OrderRepository orderRepository,
                         UserRepository userRepository,
                         ProductRepository productRepository,
-                        IShippingService shippingService) {
+                        IShippingService shippingService,
+                        PlatformFeeService platformFeeService) {
         this.orderRepository = orderRepository;
         this.userRepository = userRepository;
         this.productRepository = productRepository;
         this.shippingService = shippingService;
+        this.platformFeeService = platformFeeService;
     }
 
     @Override
@@ -80,6 +84,13 @@ public class OrderService implements IOrderService {
         );
 
         order.setTotalPrice(total + quote.getShippingFee());
+        BigDecimal commissionRate = platformFeeService.getCurrentRate();
+        BigDecimal commissionAmount = PlatformFeeService.calculateCommissionAmount(
+                BigDecimal.valueOf(total),
+                commissionRate
+        );
+        order.setCommissionRate(commissionRate);
+        order.setCommissionAmount(commissionAmount);
         Order savedOrder = orderRepository.save(order);
         shippingService.createShipmentForOrder(savedOrder, request.getShipping(), total);
 
@@ -202,6 +213,8 @@ public class OrderService implements IOrderService {
         res.setSellerId(order.getSeller().getId());
         res.setSellerName(order.getSeller().getName());
         res.setTotalPrice(order.getTotalPrice());
+        res.setCommissionRate(order.getCommissionRate() == null ? BigDecimal.ZERO : order.getCommissionRate());
+        res.setCommissionAmount(order.getCommissionAmount() == null ? BigDecimal.ZERO : order.getCommissionAmount());
         res.setOrderStatus(order.getOrderStatus().name());
         res.setBillStatus(order.getBillStatus().name());
         res.setPaymentMethod(order.getPaymentMethod());

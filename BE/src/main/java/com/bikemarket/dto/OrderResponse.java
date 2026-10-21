@@ -1,6 +1,7 @@
 package com.bikemarket.dto;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.util.List;
 
 public class OrderResponse {
@@ -10,6 +11,8 @@ public class OrderResponse {
     private Long sellerId;
     private String sellerName;
     private double totalPrice;
+    private BigDecimal commissionRate;
+    private BigDecimal commissionAmount;
     private String orderStatus;
     private String billStatus;
     private String paymentMethod;
@@ -38,6 +41,12 @@ public class OrderResponse {
 
     public double getTotalPrice() { return totalPrice; }
     public void setTotalPrice(double totalPrice) { this.totalPrice = totalPrice; }
+
+    public BigDecimal getCommissionRate() { return commissionRate; }
+    public void setCommissionRate(BigDecimal commissionRate) { this.commissionRate = commissionRate; }
+
+    public BigDecimal getCommissionAmount() { return commissionAmount; }
+    public void setCommissionAmount(BigDecimal commissionAmount) { this.commissionAmount = commissionAmount; }
 
     public String getOrderStatus() { return orderStatus; }
     public void setOrderStatus(String orderStatus) { this.orderStatus = orderStatus; }

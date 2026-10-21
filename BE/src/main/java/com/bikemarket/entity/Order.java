@@ -12,6 +12,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.math.BigDecimal;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -35,6 +36,12 @@ public class Order {
 
   @Column(name = "total_price", nullable = false)
   private double totalPrice;
+
+  @Column(name = "commission_rate", precision = 5, scale = 2)
+  private BigDecimal commissionRate;
+
+  @Column(name = "commission_amount", precision = 19, scale = 2)
+  private BigDecimal commissionAmount;
 
   @CreationTimestamp
   @Column(name = "created_at", updatable = false)
@@ -92,6 +99,14 @@ public class Order {
     return this.totalPrice;
   }
 
+  public BigDecimal getCommissionRate() {
+    return commissionRate;
+  }
+
+  public BigDecimal getCommissionAmount() {
+    return commissionAmount;
+  }
+
   public LocalDateTime getCreated_at() {
     return this.created_at;
   }
@@ -133,6 +148,14 @@ public class Order {
     this.totalPrice = totalPrice;
   }
 
+  public void setCommissionRate(BigDecimal commissionRate) {
+    this.commissionRate = commissionRate;
+  }
+
+  public void setCommissionAmount(BigDecimal commissionAmount) {
+    this.commissionAmount = commissionAmount;
+  }
+
   public void setStatus(OrderStatus status) {
     this.status = status;
   }
@@ -163,4 +186,3 @@ public class Order {
     this.paymentConfirmedBy = paymentConfirmedBy;
   }
 }
-

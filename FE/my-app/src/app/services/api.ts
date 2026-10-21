@@ -221,6 +221,8 @@ export interface OrderResponse {
   sellerId: number;
   sellerName: string;
   totalPrice: number;
+  commissionRate: number;
+  commissionAmount: number;
   orderStatus: string;
   billStatus: string;
   paymentMethod: PaymentMethod | string;
@@ -231,6 +233,21 @@ export interface OrderResponse {
   paymentConfirmedAt?: string;
   paymentConfirmedBy?: string;
   items: OrderDetailResponse[];
+}
+
+export interface UserNotification {
+  id: number;
+  userId: number;
+  type: string;
+  title: string;
+  message: string;
+  isRead: boolean;
+  referenceId?: number | null;
+  createdAt: string;
+}
+
+export interface PlatformFee {
+  commissionRate: number;
 }
 
 export type ChatRole = 'BUYER' | 'SELLER' | 'INSPECTOR' | 'ADMIN';
@@ -1255,6 +1272,39 @@ export async function fetchAdminOrders(filters: {
   const query = params.toString();
   const response = await fetch(`${BASE_URL}/admin/orders${query ? `?${query}` : ''}`);
   return parseApiResponse<OrderResponse[]>(response, 'Khong tai duoc danh sach don admin');
+}
+
+export async function fetchPlatformFee(): Promise<PlatformFee> {
+  const response = await fetch(`${BASE_URL}/admin/platform-fee`);
+  return parseApiResponse<PlatformFee>(response, 'Không tải được phí sàn');
+}
+
+export async function updatePlatformFee(commissionRate: number): Promise<PlatformFee> {
+  const response = await fetch(`${BASE_URL}/admin/platform-fee`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ commissionRate }),
+  });
+  return parseApiResponse<PlatformFee>(response, 'Cập nhật phí sàn thất bại');
+}
+
+export async function fetchUserNotifications(userId: number): Promise<UserNotification[]> {
+  const response = await fetch(`${BASE_URL}/notifications/${userId}`);
+  return parseApiResponse<UserNotification[]>(response, 'Không tải được thông báo');
+}
+
+export async function markUserNotificationAsRead(notificationId: number): Promise<UserNotification> {
+  const response = await fetch(`${BASE_URL}/notifications/${notificationId}/read`, {
+    method: 'PUT',
+  });
+  return parseApiResponse<UserNotification>(response, 'Không thể đánh dấu thông báo đã đọc');
+}
+
+export async function markAllUserNotificationsAsRead(userId: number): Promise<void> {
+  const response = await fetch(`${BASE_URL}/notifications/${userId}/read-all`, {
+    method: 'PUT',
+  });
+  await parseApiResponse<void>(response, 'Không thể đánh dấu tất cả thông báo đã đọc');
 }
 
 export async function updateAdminOrderStatus(orderId: number, status: string): Promise<OrderResponse> {

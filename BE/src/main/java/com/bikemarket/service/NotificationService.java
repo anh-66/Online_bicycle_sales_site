@@ -3,13 +3,16 @@ package com.bikemarket.service;
 import com.bikemarket.entity.Notification;
 import com.bikemarket.entity.User;
 import com.bikemarket.enums.NotificationType;
+import com.bikemarket.enums.Role;
 import com.bikemarket.exception.ResourceNotFoundException;
 import com.bikemarket.repository.INotificationRepository;
+import com.bikemarket.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import jakarta.transaction.Transactional;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,6 +26,9 @@ public class NotificationService implements INotificationService {
     @Autowired
     private UserService userService;
 
+    @Autowired
+    private UserRepository userRepository;
+
     @Override
     public Notification createNotification(long userId, NotificationType type, String title, String message, Long referenceId) {
         User user = userService.findUserById(userId);
@@ -32,6 +38,25 @@ public class NotificationService implements INotificationService {
 
         Notification notification = new Notification(user, type, title, message, referenceId);
         return notificationRepository.save(notification);
+    }
+
+    public void notifySellersOfPlatformFeeChange(BigDecimal previousRate, BigDecimal newRate) {
+        String message = "Đã thay đổi phí sàn từ " + formatRate(previousRate)
+                + "% thành " + formatRate(newRate) + "%";
+        List<Notification> notifications = userRepository.findByRole(Role.SELLER).stream()
+                .map(seller -> new Notification(
+                        seller,
+                        NotificationType.PLATFORM_FEE_CHANGED,
+                        "Thay đổi phí sàn",
+                        message,
+                        null
+                ))
+                .toList();
+        notificationRepository.saveAll(notifications);
+    }
+
+    private String formatRate(BigDecimal rate) {
+        return rate.stripTrailingZeros().toPlainString();
     }
 
     @Override

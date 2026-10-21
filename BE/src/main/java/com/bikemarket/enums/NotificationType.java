@@ -8,5 +8,6 @@ public enum NotificationType {
   NEW_MESSAGE,              // Tin nhắn mới
   REVIEW_REPLY,             // Phản hồi đánh giá
   SELLER_RATING,            // Đã được đánh giá
-  PROMOTIONAL_OFFER         // Ưu đãi khuyến mãi
+  PROMOTIONAL_OFFER,        // Ưu đãi khuyến mãi
+  PLATFORM_FEE_CHANGED      // Thay đổi phí sàn
 }

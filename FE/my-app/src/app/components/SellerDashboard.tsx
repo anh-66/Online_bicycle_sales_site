@@ -4,7 +4,7 @@ import {
   Plus, Package, Eye, EyeOff, Trash2, ChevronRight,
   AlertCircle, CheckCircle, X, Bike, Pencil, ImagePlus,
   ClipboardList, Truck, Clock, MapPin, Copy, Check,
-  CheckCircle2, XCircle, Loader2, MessageCircle,
+  CheckCircle2, XCircle, Loader2, MessageCircle, Bell,
 } from 'lucide-react';
 import { getCurrentUser } from '../services/auth';
 import {
@@ -12,7 +12,8 @@ import {
   updateProductStatus, deleteProduct, updateProduct, addProductMedia,
   deleteProductMedia, formatPrice, fetchSellerOrders, updateShippingStatus,
   type Brand, type Category, type Product, type BikeCreateDTO,
-  type ProductUpdateDTO, type OrderResponse,
+  type ProductUpdateDTO, type OrderResponse, type UserNotification,
+  fetchUserNotifications, markUserNotificationAsRead, markAllUserNotificationsAsRead,
 } from '../services/api';
 
 const PRODUCT_STATUSES = [
@@ -33,7 +34,7 @@ export function SellerDashboard() {
     }
   }, [user, navigate]);
 
-  const [activeTab, setActiveTab] = useState<'products' | 'create' | 'orders'>('products');
+  const [activeTab, setActiveTab] = useState<'products' | 'create' | 'orders' | 'notifications'>('products');
   const [brands, setBrands] = useState<Brand[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -51,6 +52,8 @@ export function SellerDashboard() {
   const [orderFilter, setOrderFilter] = useState<string>('ALL');
   const [updatingShipmentId, setUpdatingShipmentId] = useState<number | null>(null);
   const [copiedTrackingOrderId, setCopiedTrackingOrderId] = useState<number | null>(null);
+  const [notifications, setNotifications] = useState<UserNotification[]>([]);
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
 
   // Form state
   const [form, setForm] = useState<Partial<BikeCreateDTO>>({
@@ -85,6 +88,7 @@ export function SellerDashboard() {
     if (user) {
       loadProducts();
       loadSellerOrders();
+      loadSellerNotifications();
     }
   }, [user?.id]);
 
@@ -116,6 +120,37 @@ export function SellerDashboard() {
       // fallback
     } finally {
       setOrdersLoading(false);
+    }
+  };
+
+  const loadSellerNotifications = async () => {
+    if (!user) return;
+    setNotificationsLoading(true);
+    try {
+      setNotifications(await fetchUserNotifications(user.id));
+    } catch (error) {
+      showMessage('error', error instanceof Error ? error.message : 'Không tải được thông báo');
+    } finally {
+      setNotificationsLoading(false);
+    }
+  };
+
+  const handleReadNotification = async (notificationId: number) => {
+    try {
+      const updated = await markUserNotificationAsRead(notificationId);
+      setNotifications(current => current.map(item => item.id === updated.id ? updated : item));
+    } catch (error) {
+      showMessage('error', error instanceof Error ? error.message : 'Không thể đánh dấu thông báo đã đọc');
+    }
+  };
+
+  const handleReadAllNotifications = async () => {
+    if (!user) return;
+    try {
+      await markAllUserNotificationsAsRead(user.id);
+      setNotifications(current => current.map(item => ({ ...item, isRead: true })));
+    } catch (error) {
+      showMessage('error', error instanceof Error ? error.message : 'Không thể đánh dấu tất cả thông báo đã đọc');
     }
   };
 
@@ -417,6 +452,22 @@ export function SellerDashboard() {
             {sellerOrders.filter(o => o.orderStatus === 'PENDING').length > 0 && (
               <span className="ml-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
                 {sellerOrders.filter(o => o.orderStatus === 'PENDING').length}
+              </span>
+            )}
+          </button>
+          <button
+            onClick={() => { setActiveTab('notifications'); loadSellerNotifications(); }}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium text-sm transition-all whitespace-nowrap ${
+              activeTab === 'notifications'
+                ? 'bg-amber-500 text-white shadow-lg shadow-amber-500/25'
+                : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+            }`}
+          >
+            <Bell size={18} />
+            Thông báo
+            {notifications.filter(item => !item.isRead).length > 0 && (
+              <span className="ml-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-xs text-white">
+                {notifications.filter(item => !item.isRead).length}
               </span>
             )}
           </button>
@@ -892,6 +943,11 @@ export function SellerDashboard() {
                           <span className="text-gray-500">Ship: {formatPrice(order.shippingFee)}</span>
                           <span className="mx-2 text-gray-300">|</span>
                           <span className="text-lg font-bold text-red-600">{formatPrice(order.totalPrice)}</span>
+                          <p className="mt-1 text-xs text-gray-500">
+                            Phí sàn ({order.commissionRate}%): {formatPrice(order.commissionAmount)}
+                            <span className="mx-2 text-gray-300">|</span>
+                            Tạm tính sau phí: {formatPrice(order.productTotal - order.commissionAmount)}
+                          </p>
                         </div>
                         <div className="flex gap-2">
                           {order.buyerId && (
@@ -933,6 +989,74 @@ export function SellerDashboard() {
               })
             )}
           </div>
+        ) : activeTab === 'notifications' ? (
+          <section className="space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-gray-900">Thông báo của bạn</h2>
+                <p className="text-sm text-gray-500">Các cập nhật phí sàn và thông tin liên quan đến gian hàng.</p>
+              </div>
+              <div className="flex gap-2">
+                {notifications.some(item => !item.isRead) && (
+                  <button
+                    onClick={handleReadAllNotifications}
+                    className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                  >
+                    Đánh dấu đã đọc tất cả
+                  </button>
+                )}
+                <button
+                  onClick={loadSellerNotifications}
+                  disabled={notificationsLoading}
+                  className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                >
+                  Làm mới
+                </button>
+              </div>
+            </div>
+            {notificationsLoading ? (
+              <div className="rounded-xl border border-gray-100 bg-white p-12 text-center">
+                <Loader2 size={28} className="mx-auto mb-3 animate-spin text-amber-500" />
+                <p className="text-sm text-gray-500">Đang tải thông báo...</p>
+              </div>
+            ) : notifications.length === 0 ? (
+              <div className="rounded-xl border border-gray-100 bg-white p-12 text-center text-sm text-gray-500">
+                Chưa có thông báo nào.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {notifications.map(notification => (
+                  <article
+                    key={notification.id}
+                    className={`rounded-xl border bg-white p-4 ${notification.isRead ? 'border-gray-100' : 'border-amber-200 bg-amber-50/40'}`}
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-start gap-3">
+                        <span className={`mt-0.5 rounded-lg p-2 ${notification.isRead ? 'bg-gray-100 text-gray-500' : 'bg-amber-100 text-amber-700'}`}>
+                          <Bell size={16} />
+                        </span>
+                        <div>
+                          <h3 className="font-semibold text-gray-900">{notification.title}</h3>
+                          <p className="mt-1 text-sm text-gray-700">{notification.message}</p>
+                          <time className="mt-2 block text-xs text-gray-500">
+                            {new Date(notification.createdAt).toLocaleString('vi-VN')}
+                          </time>
+                        </div>
+                      </div>
+                      {!notification.isRead && (
+                        <button
+                          onClick={() => handleReadNotification(notification.id)}
+                          className="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-100"
+                        >
+                          Đã đọc
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
         ) : (
           /* ===== CREATE FORM ===== */
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
