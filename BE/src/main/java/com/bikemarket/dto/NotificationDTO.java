@@ -1,6 +1,7 @@
 package com.bikemarket.dto;
 
 import com.bikemarket.enums.NotificationType;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,6 +19,7 @@ public class NotificationDTO {
     private NotificationType type;
     private String title;
     private String message;
+    @JsonProperty("isRead")
     private boolean isRead;
     private Long referenceId;
     private LocalDateTime createdAt;

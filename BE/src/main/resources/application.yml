@@ -12,3 +12,7 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+  flyway:
+    baseline-on-migrate: true
+    baseline-version: 0

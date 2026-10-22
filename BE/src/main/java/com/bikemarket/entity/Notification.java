@@ -25,7 +25,7 @@ public class Notification {
     private User user;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "type", nullable = false)
+    @Column(name = "type", nullable = false, length = 50, columnDefinition = "varchar(50)")
     private NotificationType type;
 
     @Column(name = "title", nullable = false)
@@ -46,6 +46,9 @@ public class Notification {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    protected Notification() {
+    }
 
     public Notification(User user, NotificationType type, String title, String message, Long referenceId) {
         this.user = user;

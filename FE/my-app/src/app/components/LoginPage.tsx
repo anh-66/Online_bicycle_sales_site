@@ -120,45 +120,6 @@ export function LoginPage() {
             </button>
           </form>
 
-          {/* Divider */}
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-gray-200" />
-            </div>
-            <div className="relative flex justify-center text-xs">
-              <span className="bg-white px-3 text-gray-400">Tài khoản demo</span>
-            </div>
-          </div>
-
-          {/* Demo accounts */}
-          <div className="space-y-2">
-            {[
-              { role: 'Seller', email: 'seller1@rebike.vn', pass: 'seller123', color: 'blue' },
-              { role: 'Buyer', email: 'buyer1@gmail.com', pass: 'buyer123', color: 'green' },
-              { role: 'Shipper', email: 'ghtk@rebike.vn', pass: 'shipper123', color: 'amber' },
-              { role: 'Admin', email: 'admin@rebike.vn', pass: 'admin123', color: 'purple' },
-            ].map(demo => (
-              <button
-                key={demo.role}
-                type="button"
-                onClick={() => {
-                  setEmail(demo.email);
-                  setPassword(demo.pass);
-                }}
-                className="w-full flex items-center justify-between px-4 py-2.5 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors text-sm group"
-              >
-                <div className="flex items-center gap-2">
-                  <span className={`w-2 h-2 rounded-full ${
-                    demo.color === 'blue' ? 'bg-blue-500' :
-                    demo.color === 'green' ? 'bg-green-500' :
-                    demo.color === 'amber' ? 'bg-amber-500' : 'bg-purple-500'
-                  }`} />
-                  <span className="font-medium text-gray-700">{demo.role}</span>
-                </div>
-                <span className="text-gray-400 group-hover:text-gray-600 text-xs">{demo.email}</span>
-              </button>
-            ))}
-          </div>
         </div>
 
         <p className="text-center text-sm text-gray-500 mt-6">
