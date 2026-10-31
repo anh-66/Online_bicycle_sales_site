@@ -1,0 +1,13 @@
+{
+  "name": "rebike-project",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n FE,BE -c blue,green \"npm --prefix FE/my-app run dev\" \"mvn -f BE/pom.xml spring-boot:run\"",
+    "dev:fe": "npm --prefix FE/my-app run dev",
+    "dev:be": "mvn -f BE/pom.xml spring-boot:run",
+    "build:fe": "npm --prefix FE/my-app run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

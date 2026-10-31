@@ -1,38 +1,42 @@
-# version: '3.8'
-
 services:
   frontend:
-    build: 
+    build:
       context: ./FE/my-app
       dockerfile: ../Dockerfile
-    image: rebike-frontend:latest      # ← thêm dòng này
+    image: rebike-frontend:latest
     ports:
       - "3000:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_started
 
   backend:
     build: ./BE
-    image: rebike-backend:latest       # ← thêm dòng này
+    image: rebike-backend:latest
     ports:
       - "8080:8080"
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/rebikedatabase
-      - SPRING_DATASOURCE_USERNAME=postgres
-      - SPRING_DATASOURCE_PASSWORD=Rebike123!
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/rebikedatabase?allowPublicKeyRetrieval=true&sslMode=DISABLED&serverTimezone=Asia/Ho_Chi_Minh
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: "RebikeRoot_2026!"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
   db:
-    image: postgres:16
+    image: mysql:8.0
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: Rebike123!
-      POSTGRES_DB: rebikedatabase
+      MYSQL_ROOT_PASSWORD: "RebikeRoot_2026!"
+      MYSQL_DATABASE: rebikedatabase
     ports:
-      - "5432:5432"
+      - "3307:3306"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - mysqldata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pRebikeRoot_2026!"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
 volumes:
-  pgdata:
+  mysqldata:
