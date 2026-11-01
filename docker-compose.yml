@@ -19,6 +19,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/rebikedatabase?allowPublicKeyRetrieval=true&sslMode=DISABLED&serverTimezone=Asia/Ho_Chi_Minh
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: "RebikeRoot_2026!"
+    volumes:
+      - uploads:/app/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -40,3 +42,4 @@ services:
 
 volumes:
   mysqldata:
+  uploads:

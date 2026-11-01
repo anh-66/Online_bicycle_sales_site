@@ -1307,6 +1307,17 @@ export async function fetchBanners(): Promise<Banner[]> {
   return parseApiResponse<Banner[]>(response, 'Could not load banners');
 }
 
+export async function uploadImage(file: File): Promise<{ url: string }> {
+  const formData = new FormData();
+  formData.append('file', file);
+  const response = await fetch(`${BASE_URL}/uploads/images`, {
+    method: 'POST',
+    body: formData,
+  });
+  const data = await parseApiResponse<{ url: string }>(response, 'Tải ảnh lên thất bại');
+  return { url: new URL(data.url, `${BASE_URL.replace(/\/api$/, '')}/`).toString() };
+}
+
 export async function fetchAdminBanners(): Promise<Banner[]> {
   const response = await fetch(`${BASE_URL}/admin/banners`);
   return parseApiResponse<Banner[]>(response, 'Could not load banner list');

@@ -49,6 +49,8 @@ target/
 # Frontend
 FE/my-app/node_modules/
 FE/my-app/dist/
+uploads/
+BE/uploads/
 *.err.log
 *.out.log
 

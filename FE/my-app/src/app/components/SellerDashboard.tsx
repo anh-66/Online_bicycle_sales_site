@@ -14,6 +14,7 @@ import {
   type Brand, type Category, type Product, type BikeCreateDTO,
   type ProductUpdateDTO, type OrderResponse, type UserNotification,
   fetchUserNotifications, markUserNotificationAsRead, markAllUserNotificationsAsRead,
+  uploadImage,
 } from '../services/api';
 
 const PRODUCT_STATUSES = [
@@ -46,7 +47,9 @@ export function SellerDashboard() {
     mediaUrl: '',
     mediaType: 'IMAGE',
     thumbnail: false,
+    file: null as File | null,
   });
+  const [mediaSaving, setMediaSaving] = useState(false);
   const [sellerOrders, setSellerOrders] = useState<OrderResponse[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [orderFilter, setOrderFilter] = useState<string>('ALL');
@@ -228,7 +231,7 @@ export function SellerDashboard() {
       conditionPercent: product.conditionPercent,
       status: product.status,
     });
-    setMediaForm({ mediaUrl: '', mediaType: 'IMAGE', thumbnail: false });
+    setMediaForm({ mediaUrl: '', mediaType: 'IMAGE', thumbnail: false, file: null });
     window.scrollTo({ top: 240, behavior: 'smooth' });
   };
 
@@ -326,15 +329,28 @@ export function SellerDashboard() {
   const handleAddMedia = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !editingProduct) return;
-    if (!mediaForm.mediaUrl.trim()) {
-      showMessage('error', 'Vui lòng nhập đường dẫn media');
+    if (mediaForm.mediaType === 'IMAGE' && !mediaForm.file) {
+      showMessage('error', 'Vui lòng chọn ảnh từ máy tính');
+      return;
+    }
+    if (mediaForm.mediaType === 'VIDEO' && !mediaForm.mediaUrl.trim()) {
+      showMessage('error', 'Vui lòng nhập đường dẫn video');
       return;
     }
 
+    if (mediaForm.file && mediaForm.file.size > 10 * 1024 * 1024) {
+      showMessage('error', 'Ảnh không được vượt quá 10 MB');
+      return;
+    }
+
+    setMediaSaving(true);
     try {
+      const mediaUrl = mediaForm.mediaType === 'IMAGE'
+        ? (await uploadImage(mediaForm.file!)).url
+        : mediaForm.mediaUrl.trim();
       const media = await addProductMedia(editingProduct.id, {
         sellerId: user.id,
-        mediaUrl: mediaForm.mediaUrl.trim(),
+        mediaUrl,
         mediaType: mediaForm.mediaType,
         thumbnail: mediaForm.thumbnail,
       });
@@ -344,10 +360,12 @@ export function SellerDashboard() {
       };
       setEditingProduct(nextProduct);
       setProducts(prev => prev.map(p => p.id === nextProduct.id ? nextProduct : p));
-      setMediaForm({ mediaUrl: '', mediaType: 'IMAGE', thumbnail: false });
+      setMediaForm({ mediaUrl: '', mediaType: 'IMAGE', thumbnail: false, file: null });
       showMessage('success', 'Đã thêm media cho sản phẩm');
     } catch (err: any) {
       showMessage('error', err.message || 'Thêm media thất bại');
+    } finally {
+      setMediaSaving(false);
     }
   };
 
@@ -597,17 +615,39 @@ export function SellerDashboard() {
                   Media sản phẩm
                 </h3>
                 <form onSubmit={handleAddMedia} className="grid grid-cols-1 md:grid-cols-12 gap-3 mb-4">
-                  <input
-                    type="url"
-                    value={mediaForm.mediaUrl}
-                    onChange={e => setMediaForm(prev => ({ ...prev, mediaUrl: e.target.value }))}
-                    placeholder="https://.../anh-xe.jpg"
-                    className="md:col-span-6 px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 text-sm"
-                  />
+                  {mediaForm.mediaType === 'IMAGE' ? (
+                    <label className="md:col-span-6 flex min-w-0 cursor-pointer items-center gap-3 rounded-xl border border-dashed border-gray-300 bg-gray-50 px-4 py-3 hover:border-blue-400 hover:bg-blue-50/40">
+                      <ImagePlus size={18} className="shrink-0 text-blue-600" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-medium text-gray-800">
+                          {mediaForm.file?.name || 'Chọn ảnh từ máy tính'}
+                        </span>
+                        <span className="mt-0.5 block text-xs text-gray-400">JPEG, PNG, GIF hoặc WebP · tối đa 10 MB</span>
+                      </span>
+                      <input
+                        key={mediaForm.file ? 'selected-image' : 'empty-image'}
+                        type="file"
+                        accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp"
+                        className="sr-only"
+                        disabled={mediaSaving}
+                        onChange={event => setMediaForm(prev => ({ ...prev, file: event.target.files?.[0] ?? null }))}
+                      />
+                    </label>
+                  ) : (
+                    <input
+                      type="url"
+                      value={mediaForm.mediaUrl}
+                      onChange={e => setMediaForm(prev => ({ ...prev, mediaUrl: e.target.value }))}
+                      placeholder="https://.../video.mp4"
+                      className="md:col-span-6 px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 text-sm"
+                      disabled={mediaSaving}
+                    />
+                  )}
                   <select
                     value={mediaForm.mediaType}
-                    onChange={e => setMediaForm(prev => ({ ...prev, mediaType: e.target.value }))}
+                    onChange={e => setMediaForm(prev => ({ ...prev, mediaType: e.target.value, file: null }))}
                     className="md:col-span-2 px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30 text-sm"
+                    disabled={mediaSaving}
                   >
                     <option value="IMAGE">IMAGE</option>
                     <option value="VIDEO">VIDEO</option>
@@ -618,14 +658,16 @@ export function SellerDashboard() {
                       checked={mediaForm.thumbnail}
                       onChange={e => setMediaForm(prev => ({ ...prev, thumbnail: e.target.checked }))}
                       className="w-4 h-4 rounded accent-blue-600"
+                      disabled={mediaSaving}
                     />
                     Thumbnail
                   </label>
                   <button
                     type="submit"
-                    className="md:col-span-2 px-4 py-3 bg-gray-900 text-white rounded-xl font-medium hover:bg-gray-800 transition-colors text-sm"
+                    disabled={mediaSaving}
+                    className="md:col-span-2 px-4 py-3 bg-gray-900 text-white rounded-xl font-medium hover:bg-gray-800 transition-colors text-sm disabled:opacity-50"
                   >
-                    Thêm media
+                    {mediaSaving ? 'Đang tải…' : 'Thêm media'}
                   </button>
                 </form>
 

@@ -1,9 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import {
   AlertCircle,
   CheckCircle2,
   Image as ImageIcon,
+  ImagePlus,
   Loader2,
   Plus,
   Save,
@@ -16,6 +17,7 @@ import {
   deleteAdminBanner,
   fetchAdminBanners,
   updateAdminBanner,
+  uploadImage,
   type Banner,
   type BannerPayload,
 } from '../services/api';
@@ -63,8 +65,10 @@ export function AdminBannersPage() {
   const [form, setForm] = useState<BannerForm>(blankForm);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!user) {
@@ -103,6 +107,27 @@ export function AdminBannersPage() {
     setSelectedId(banner.id);
     setForm(toForm(banner));
     setMessage(null);
+  };
+
+  const handleImageSelected = async (file?: File) => {
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      setMessage({ type: 'error', text: 'Ảnh không được vượt quá 10 MB.' });
+      return;
+    }
+
+    setUploadingImage(true);
+    setMessage(null);
+    try {
+      const uploaded = await uploadImage(file);
+      setForm(prev => ({ ...prev, imageUrl: uploaded.url }));
+      setMessage({ type: 'success', text: 'Đã tải ảnh banner lên.' });
+    } catch (error) {
+      setMessage({ type: 'error', text: error instanceof Error ? error.message : 'Tải ảnh banner lên thất bại.' });
+    } finally {
+      setUploadingImage(false);
+      if (imageInputRef.current) imageInputRef.current.value = '';
+    }
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -218,7 +243,7 @@ export function AdminBannersPage() {
                 <button
                   type="button"
                   onClick={startCreate}
-                  disabled={loading}
+                  disabled={loading || uploadingImage}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-gray-900 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-800 disabled:opacity-50"
                 >
                   <Plus size={16} /> Thêm
@@ -242,6 +267,7 @@ export function AdminBannersPage() {
                       type="button"
                       key={banner.id}
                       onClick={() => selectBanner(banner)}
+                      disabled={uploadingImage}
                       className={`flex w-full items-center gap-3 rounded-lg border p-2.5 text-left transition ${
                         selectedId === banner.id
                           ? 'border-blue-400 bg-blue-50/60 ring-1 ring-blue-100'
@@ -321,11 +347,38 @@ export function AdminBannersPage() {
                     <input className={fieldClass} type="number" min="0" step="1" value={form.sortOrder} onChange={event => setForm(prev => ({ ...prev, sortOrder: event.target.value }))} disabled={saving || deleting} />
                   </label>
 
-                  <label className="sm:col-span-2">
-                    <span className="mb-1.5 block text-sm font-medium text-gray-700">Đường dẫn ảnh</span>
-                    <input className={fieldClass} type="url" maxLength={1000} value={form.imageUrl} onChange={event => setForm(prev => ({ ...prev, imageUrl: event.target.value }))} placeholder="https://example.com/banner.jpg" disabled={saving || deleting} />
-                    <span className="mt-1 block text-xs text-gray-400">Dán URL ảnh công khai; để trống nếu muốn dùng nền mặc định.</span>
-                  </label>
+                  <div className="sm:col-span-2">
+                    <span className="mb-1.5 block text-sm font-medium text-gray-700">Ảnh banner</span>
+                    <input
+                      ref={imageInputRef}
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp"
+                      className="hidden"
+                      onChange={event => handleImageSelected(event.target.files?.[0])}
+                    />
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => imageInputRef.current?.click()}
+                        disabled={saving || deleting || uploadingImage}
+                        className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                      >
+                        {uploadingImage ? <Loader2 size={16} className="animate-spin" /> : <ImagePlus size={16} />}
+                        {uploadingImage ? 'Đang tải ảnh…' : form.imageUrl ? 'Chọn ảnh khác' : 'Chọn ảnh từ máy'}
+                      </button>
+                      {form.imageUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setForm(prev => ({ ...prev, imageUrl: '' }))}
+                          disabled={saving || deleting || uploadingImage}
+                          className="text-sm font-medium text-red-600 hover:text-red-700 disabled:opacity-50"
+                        >
+                          Gỡ ảnh
+                        </button>
+                      )}
+                      <span className="text-xs text-gray-400">JPEG, PNG, GIF hoặc WebP · tối đa 10 MB</span>
+                    </div>
+                  </div>
 
                   <label>
                     <span className="mb-1.5 block text-sm font-medium text-gray-700">Nội dung nút</span>
@@ -373,7 +426,7 @@ export function AdminBannersPage() {
                 </div>
 
                 <div className="flex flex-wrap gap-2 border-t border-gray-100 pt-4">
-                  <button type="submit" disabled={saving || deleting || loading} className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50">
+                  <button type="submit" disabled={saving || deleting || loading || uploadingImage} className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50">
                     {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                     {saving ? 'Đang lưu…' : selectedId === null ? 'Tạo banner' : 'Lưu thay đổi'}
                   </button>
