@@ -22,6 +22,7 @@ import { ChatPage } from './components/ChatPage';
 import { AdminPaymentsPage } from './components/AdminPaymentsPage';
 import { AdminDashboardPage } from './components/AdminDashboardPage';
 import { AdminPlatformFeePage } from './components/AdminPlatformFeePage';
+import { AdminBannersPage } from './components/AdminBannersPage';
 
 function HomePage() {
   return (
@@ -63,6 +64,7 @@ export default function App() {
         <Route path="/admin/reports" element={<AdminDashboardPage initialTab="reports" />} />
         <Route path="/admin/payments" element={<AdminPaymentsPage />} />
         <Route path="/admin/platform-fee" element={<AdminPlatformFeePage />} />
+        <Route path="/admin/banners" element={<AdminBannersPage />} />
         <Route path="/shipping/dashboard" element={<Navigate to="/shipper" replace />} />
         <Route path="/shipper" element={<ShipperPortal />} />
         <Route path="/shipper/login" element={<ShipperPortal />} />

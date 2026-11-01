@@ -250,6 +250,20 @@ export interface PlatformFee {
   commissionRate: number;
 }
 
+export interface Banner {
+  id: number;
+  title: string;
+  subtitle: string | null;
+  badge: string | null;
+  imageUrl: string | null;
+  buttonText: string | null;
+  targetUrl: string | null;
+  active: boolean;
+  sortOrder: number;
+}
+
+export type BannerPayload = Omit<Banner, 'id'>;
+
 export type ChatRole = 'BUYER' | 'SELLER' | 'INSPECTOR' | 'ADMIN';
 
 export interface ChatContact {
@@ -1286,6 +1300,39 @@ export async function updatePlatformFee(commissionRate: number): Promise<Platfor
     body: JSON.stringify({ commissionRate }),
   });
   return parseApiResponse<PlatformFee>(response, 'Cập nhật phí sàn thất bại');
+}
+
+export async function fetchBanners(): Promise<Banner[]> {
+  const response = await fetch(`${BASE_URL}/banners`);
+  return parseApiResponse<Banner[]>(response, 'Could not load banners');
+}
+
+export async function fetchAdminBanners(): Promise<Banner[]> {
+  const response = await fetch(`${BASE_URL}/admin/banners`);
+  return parseApiResponse<Banner[]>(response, 'Could not load banner list');
+}
+
+export async function createAdminBanner(payload: BannerPayload): Promise<Banner> {
+  const response = await fetch(`${BASE_URL}/admin/banners`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return parseApiResponse<Banner>(response, 'Could not create banner');
+}
+
+export async function updateAdminBanner(id: number, payload: BannerPayload): Promise<Banner> {
+  const response = await fetch(`${BASE_URL}/admin/banners/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return parseApiResponse<Banner>(response, 'Could not update banner');
+}
+
+export async function deleteAdminBanner(id: number): Promise<void> {
+  const response = await fetch(`${BASE_URL}/admin/banners/${id}`, { method: 'DELETE' });
+  await parseApiResponse<void>(response, 'Could not delete banner');
 }
 
 export async function fetchUserNotifications(userId: number): Promise<UserNotification[]> {
