@@ -47,8 +47,8 @@ target/
 .settings/
 
 # Frontend
-FE/my-app/node_modules/
-FE/my-app/dist/
+node_modules/
+frontend/dist/
 uploads/
 BE/uploads/
 *.err.log

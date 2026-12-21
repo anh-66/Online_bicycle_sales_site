@@ -1,8 +1,6 @@
 services:
   frontend:
-    build:
-      context: ./FE/my-app
-      dockerfile: ../Dockerfile
+    build: ./frontend
     image: rebike-frontend:latest
     ports:
       - "3000:80"

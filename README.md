@@ -37,11 +37,11 @@ Rebike là hệ thống bán xe đạp trực tuyến, gồm giao diện ngườ
 ├── BE/                         # Spring Boot backend
 │   ├── pom.xml
 │   └── src/
-├── FE/
+├── frontend/                   # React frontend
 │   ├── Dockerfile
-│   └── my-app/                 # React frontend
-│       ├── package.json
-│       └── src/
+│   ├── package.json
+│   ├── package-lock.json
+│   └── src/
 ├── docker-compose.yml          # Cấu hình chạy toàn bộ bằng Docker
 ├── package.json                # Lệnh chạy từ thư mục gốc
 └── README.md
@@ -149,7 +149,7 @@ java -jar target\*.jar
 ### Frontend
 
 ```powershell
-cd FE\my-app
+cd frontend
 npm install
 npm run dev
 ```
@@ -200,7 +200,7 @@ Các endpoint và luồng xử lý được mô tả thêm trong [ARCHITECTURE.m
 npm run build:fe
 ```
 
-Kết quả build được tạo trong thư mục `FE/my-app/dist`.
+Kết quả build được tạo trong thư mục `frontend/dist`.
 
 ## Dữ liệu và migration
 
