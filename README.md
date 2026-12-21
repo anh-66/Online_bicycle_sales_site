@@ -129,6 +129,20 @@ npm run build:fe  # Build frontend
 
 Frontend gọi API backend tại `http://localhost:8080/api`.
 
+## Tài khoản demo
+
+Backend tự tạo các tài khoản dưới đây khi khởi động. Tài khoản đã tồn tại sẽ được giữ nguyên.
+
+| Vai trò | Email | Mật khẩu |
+|---|---|---|
+| Người mua | `buyer.demo@rebike.test` | `RebikeDemo2026!` |
+| Người bán | `seller.demo@rebike.test` | `RebikeDemo2026!` |
+| Kiểm định viên | `inspector.demo@rebike.test` | `RebikeDemo2026!` |
+| Giao hàng | `shipper.demo@rebike.test` | `RebikeDemo2026!` |
+| Quản trị viên | `admin.demo@rebike.test` | `RebikeDemo2026!` |
+
+Các tài khoản và mật khẩu này chỉ dùng cho môi trường demo. Có thể đổi mật khẩu mặc định bằng `APP_DEMO_ACCOUNTS_PASSWORD`; giá trị mới chỉ áp dụng cho tài khoản được tạo sau đó. Tắt việc tự tạo tài khoản bằng `APP_DEMO_ACCOUNTS_ENABLED=false`.
+
 ## Chạy từng phần riêng biệt
 
 ### Backend

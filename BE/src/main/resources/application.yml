@@ -23,3 +23,6 @@ spring:
 
 app:
   upload-dir: uploads
+  demo-accounts:
+    enabled: ${APP_DEMO_ACCOUNTS_ENABLED:true}
+    password: ${APP_DEMO_ACCOUNTS_PASSWORD:RebikeDemo2026!}

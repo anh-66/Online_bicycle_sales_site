@@ -3,8 +3,10 @@ package com.bikemarket;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 
+import com.bikemarket.config.DemoAccountProperties;
 import com.bikemarket.entity.Brand;
 import com.bikemarket.entity.Category;
 import com.bikemarket.repository.IBrandRepository;
@@ -13,6 +15,7 @@ import com.bikemarket.repository.ICategoryRepository;
 import java.util.List;
 
 @SpringBootApplication
+@EnableConfigurationProperties(DemoAccountProperties.class)
 public class RebikeApplication {
 
   public static void main(String[] args) {
