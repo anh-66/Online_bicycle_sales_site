@@ -12,6 +12,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { getCurrentUser } from '../services/auth';
+import { AdminNavigation } from './AdminNavigation';
 import {
   createAdminBanner,
   deleteAdminBanner,
@@ -205,14 +206,19 @@ export function AdminBannersPage() {
 
   return (
     <div className="min-h-screen bg-gray-50/80">
+      <AdminNavigation />
       <header className="border-b border-gray-100 bg-white">
         <div className="mx-auto max-w-[1280px] px-4 py-6">
-          <div className="mb-2 inline-flex items-center gap-2 rounded-lg border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-            <ShieldCheck size={14} />
-            Quản trị hệ thống
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <div className="mb-2 inline-flex items-center gap-2 rounded-lg border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                <ShieldCheck size={14} />
+                Quản trị hệ thống
+              </div>
+              <h1 className="text-2xl font-bold text-gray-950">Quản lý banner</h1>
+              <p className="mt-1 text-sm text-gray-500">Chỉnh nội dung, hình ảnh và thứ tự hiển thị banner trên trang chủ.</p>
+            </div>
           </div>
-          <h1 className="text-2xl font-bold text-gray-950">Quản lý banner</h1>
-          <p className="mt-1 text-sm text-gray-500">Chỉnh nội dung, hình ảnh và thứ tự hiển thị banner trên trang chủ.</p>
         </div>
       </header>
 

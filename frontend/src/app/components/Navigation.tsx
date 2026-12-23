@@ -146,7 +146,7 @@ function AuthSection() {
                 </Link>
               </>
             )}
-            {(user.role === 'SHIPPER' || user.role === 'ADMIN') && (
+            {user.role === 'SHIPPER' && (
               <Link
                 to="/shipper"
                 onClick={() => setShowDropdown(false)}
@@ -156,14 +156,16 @@ function AuthSection() {
                 Vận đơn shipper
               </Link>
             )}
-            <Link
-              to="/chat"
-              onClick={() => setShowDropdown(false)}
-              className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 rounded-lg text-sm text-gray-700 transition-colors"
-            >
-              <MessageCircle size={16} />
-              Tin nhan
-            </Link>
+            {user.role !== 'ADMIN' && (
+              <Link
+                to="/chat"
+                onClick={() => setShowDropdown(false)}
+                className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 rounded-lg text-sm text-gray-700 transition-colors"
+              >
+                <MessageCircle size={16} />
+                Tin nhan
+              </Link>
+            )}
             <button 
               onClick={handleLogout}
               className="w-full flex items-center gap-2 px-3 py-2 hover:bg-red-50 rounded-lg text-sm text-red-600 transition-colors"

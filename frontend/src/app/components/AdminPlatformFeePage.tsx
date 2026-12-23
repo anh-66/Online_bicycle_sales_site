@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { AlertCircle, CheckCircle2, Percent, Save, ShieldCheck } from 'lucide-react';
 import { getCurrentUser } from '../services/auth';
+import { AdminNavigation } from './AdminNavigation';
 import { fetchPlatformFee, updatePlatformFee } from '../services/api';
 
 export function AdminPlatformFeePage() {
@@ -69,14 +70,19 @@ export function AdminPlatformFeePage() {
 
   return (
     <div className="min-h-screen bg-gray-50/80">
+      <AdminNavigation />
       <header className="border-b border-gray-100 bg-white">
         <div className="mx-auto max-w-[1100px] px-4 py-6">
-          <div className="mb-2 inline-flex items-center gap-2 rounded-lg border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-            <ShieldCheck size={14} />
-            Quản trị hệ thống
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <div className="mb-2 inline-flex items-center gap-2 rounded-lg border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                <ShieldCheck size={14} />
+                Quản trị hệ thống
+              </div>
+              <h1 className="text-2xl font-bold text-gray-950">Cài đặt phí sàn</h1>
+              <p className="mt-1 text-sm text-gray-500">Phí được tính theo phần trăm trên tổng tiền sản phẩm, không bao gồm vận chuyển.</p>
+            </div>
           </div>
-          <h1 className="text-2xl font-bold text-gray-950">Cài đặt phí sàn</h1>
-          <p className="mt-1 text-sm text-gray-500">Phí được tính theo phần trăm trên tổng tiền sản phẩm, không bao gồm vận chuyển.</p>
         </div>
       </header>
 

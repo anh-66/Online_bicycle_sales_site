@@ -18,6 +18,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { getCurrentUser } from '../services/auth';
+import { AdminNavigation } from './AdminNavigation';
 import {
   confirmBankTransfer,
   fetchAdminOrders,
@@ -145,6 +146,7 @@ export function AdminPaymentsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50/80">
+      <AdminNavigation />
       <div className="border-b border-gray-100 bg-white">
         <div className="mx-auto max-w-[1280px] px-4 py-4">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -159,14 +161,16 @@ export function AdminPaymentsPage() {
               </p>
             </div>
 
-            <button
-              onClick={loadOrders}
-              disabled={loading || user?.role !== 'ADMIN'}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60"
-            >
-              <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
-              Làm mới
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={loadOrders}
+                disabled={loading || user?.role !== 'ADMIN'}
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+              >
+                <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
+                Làm mới
+              </button>
+            </div>
           </div>
         </div>
       </div>

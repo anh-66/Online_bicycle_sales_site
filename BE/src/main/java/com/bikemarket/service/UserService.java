@@ -66,16 +66,20 @@ public class UserService implements IUserService {
     if (userRepository.findByEmail(email) != null) {
       throw new IllegalArgumentException("Email đã tồn tại");
     }
+    Role role = request.getRole() == null ? Role.BUYER : request.getRole();
+    if (role != Role.BUYER && role != Role.SELLER) {
+      throw new IllegalArgumentException("Chỉ được đăng ký tài khoản người mua hoặc người bán");
+    }
 
-    User buyer = new User(
+    User user = new User(
         request.getName().trim(),
         email,
         trimToEmpty(request.getPhone()),
         passwordEncoder.encode(request.getPassword()),
-        Role.BUYER
+        role
     );
 
-    return mapToDTO(userRepository.save(buyer));
+    return mapToDTO(userRepository.save(user));
   }
 
   public void validateBuyerRegistration(BuyerRegisterRequest request) {
@@ -186,6 +190,10 @@ public class UserService implements IUserService {
     }
     if (request.getPassword().length() < 6) {
       throw new IllegalArgumentException("Mật khẩu phải có ít nhất 6 ký tự");
+    }
+    Role role = request.getRole() == null ? Role.BUYER : request.getRole();
+    if (role != Role.BUYER && role != Role.SELLER) {
+      throw new IllegalArgumentException("Chỉ được đăng ký tài khoản người mua hoặc người bán");
     }
   }
 

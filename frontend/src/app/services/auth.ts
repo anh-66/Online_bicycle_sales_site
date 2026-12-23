@@ -13,6 +13,7 @@ export interface BuyerRegisterPayload {
   email: string;
   phone?: string;
   password: string;
+  role: 'BUYER' | 'SELLER';
 }
 
 const STORAGE_KEY = 'rebike_user';

@@ -61,7 +61,7 @@ public class UserController {
 
         return emailOtpService.registerBuyer(request.toBuyerRegisterRequest(), request.code())
                 .map(user -> ResponseEntity.status(HttpStatus.CREATED)
-                        .body(ApiResponse.ok(user, "Đăng ký tài khoản buyer thành công")))
+                        .body(ApiResponse.ok(user, "Đăng ký tài khoản thành công")))
                 .orElseGet(() -> ResponseEntity.badRequest()
                         .body(ApiResponse.error("Invalid OTP", "Mã OTP không hợp lệ, đã hết hạn hoặc vượt số lần thử")));
     }

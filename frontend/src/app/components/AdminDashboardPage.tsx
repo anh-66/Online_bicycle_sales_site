@@ -19,6 +19,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { getCurrentUser } from '../services/auth';
+import { AdminNavigation } from './AdminNavigation';
 import {
   cancelAdminOrder,
   confirmBankTransfer,
@@ -515,9 +516,10 @@ export function AdminDashboardPage({ initialTab = 'users' }: { initialTab?: Admi
 
   return (
     <div className="min-h-screen bg-gray-50/80">
+      <AdminNavigation />
       <div className="border-b border-gray-100 bg-white">
         <div className="mx-auto max-w-[1320px] px-4 py-5">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
             <div>
               <div className="mb-2 inline-flex items-center gap-2 rounded-lg border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
                 <ShieldCheck size={14} />
@@ -525,60 +527,6 @@ export function AdminDashboardPage({ initialTab = 'users' }: { initialTab?: Admi
               </div>
               <h1 className="text-2xl font-bold text-gray-950">Quản trị REBIKE</h1>
               <p className="mt-1 text-sm text-gray-500">Quản lí user, đơn hàng và trạng thái thanh toán.</p>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              <button
-                onClick={() => switchTab('users')}
-                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold ${
-                  activeTab === 'users'
-                    ? 'bg-gray-900 text-white'
-                    : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
-                }`}
-              >
-                <Users size={16} />
-                User
-              </button>
-              <button
-                onClick={() => switchTab('orders')}
-                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold ${
-                  activeTab === 'orders'
-                    ? 'bg-gray-900 text-white'
-                    : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
-                }`}
-              >
-                <ShoppingBag size={16} />
-                Đơn hàng
-              </button>
-              <button
-                onClick={() => switchTab('products')}
-                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold ${
-                  activeTab === 'products'
-                    ? 'bg-gray-900 text-white'
-                    : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
-                }`}
-              >
-                <Package size={16} />
-                Sản phẩm
-              </button>
-              <button
-                onClick={() => switchTab('reports')}
-                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold ${
-                  activeTab === 'reports'
-                    ? 'bg-gray-900 text-white'
-                    : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
-                }`}
-              >
-                <ClipboardList size={16} />
-                Kiểm định
-              </button>
-              <Link
-                to="/admin/payments"
-                className="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-100"
-              >
-                <Banknote size={16} />
-                Chuyển khoản
-              </Link>
             </div>
           </div>
         </div>
@@ -1067,12 +1015,6 @@ export function AdminDashboardPage({ initialTab = 'users' }: { initialTab?: Admi
                           </select>
                         </div>
                         <div className="flex justify-end gap-2">
-                          <Link
-                            to={`/products/${product.id}`}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
-                          >
-                            Xem
-                          </Link>
                           <button
                             onClick={() => handleDeleteProduct(product)}
                             disabled={busy}
@@ -1147,9 +1089,9 @@ export function AdminDashboardPage({ initialTab = 'users' }: { initialTab?: Admi
                       <div key={report.id} className="grid grid-cols-1 gap-3 px-4 py-4 text-sm md:grid-cols-[80px_2fr_1fr_1.5fr_140px_100px]">
                         <span className="font-mono text-gray-500">#{report.id}</span>
                         <div>
-                          <Link to={`/products/${report.productId}`} className="font-semibold text-blue-600 hover:underline line-clamp-2">
+                          <span className="font-semibold text-gray-900 line-clamp-2">
                             {report.productTitle || `Sản phẩm #${report.productId}`}
-                          </Link>
+                          </span>
                           <p className="mt-1 text-xs text-gray-500">
                             Ngày tạo: {report.createdAt ? new Date(report.createdAt).toLocaleDateString('vi-VN') : ''}
                           </p>

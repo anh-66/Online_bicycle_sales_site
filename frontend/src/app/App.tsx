@@ -1,4 +1,6 @@
 import { Navigate, Routes, Route, useLocation } from 'react-router';
+import { useEffect, useState, type ReactNode } from 'react';
+import { getCurrentUser } from './services/auth';
 import { Navigation } from './components/Navigation';
 import { HeroSection } from './components/HeroSection';
 import { MostRequested } from './components/MostRequested';
@@ -24,6 +26,7 @@ import { AdminPaymentsPage } from './components/AdminPaymentsPage';
 import { AdminDashboardPage } from './components/AdminDashboardPage';
 import { AdminPlatformFeePage } from './components/AdminPlatformFeePage';
 import { AdminBannersPage } from './components/AdminBannersPage';
+import { AdminStatisticsPage } from './components/AdminStatisticsPage';
 
 function HomePage() {
   return (
@@ -38,40 +41,68 @@ function HomePage() {
   );
 }
 
+function UserRoute({ children }: { children: ReactNode }) {
+  const user = getCurrentUser();
+  if (user?.role === 'ADMIN') {
+    return <Navigate to="/admin/users" replace />;
+  }
+  return <>{children}</>;
+}
+
+function AdminRoute({ children }: { children: ReactNode }) {
+  const user = getCurrentUser();
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  if (user.role !== 'ADMIN') {
+    return <Navigate to="/" replace />;
+  }
+  return <>{children}</>;
+}
+
 export default function App() {
   const location = useLocation();
+  const [currentUser, setCurrentUser] = useState(getCurrentUser());
   const isShipperPortal = location.pathname.startsWith('/shipper');
+  const isAdmin = currentUser?.role === 'ADMIN';
+
+  useEffect(() => {
+    const handleAuthChange = () => setCurrentUser(getCurrentUser());
+    window.addEventListener('auth-change', handleAuthChange);
+    return () => window.removeEventListener('auth-change', handleAuthChange);
+  }, []);
 
   return (
     <div className="min-h-screen bg-white">
-      {!isShipperPortal && <Navigation />}
+      {!isShipperPortal && !isAdmin && <Navigation />}
       <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/products" element={<ProductListPage />} />
-        <Route path="/products/:id" element={<ProductDetailPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/cart" element={<CartPage />} />
-        <Route path="/wishlist" element={<WishlistPage />} />
-        <Route path="/orders" element={<MyOrdersPage />} />
-        <Route path="/orders/:id" element={<OrderDetailPage />} />
-        <Route path="/chat" element={<ChatPage />} />
-        <Route path="/seller/dashboard" element={<SellerDashboard />} />
-        <Route path="/inspector/dashboard" element={<InspectorDashboard />} />
-        <Route path="/admin" element={<Navigate to="/admin/users" replace />} />
-        <Route path="/admin/users" element={<AdminDashboardPage initialTab="users" />} />
-        <Route path="/admin/orders" element={<AdminDashboardPage initialTab="orders" />} />
-        <Route path="/admin/products" element={<AdminDashboardPage initialTab="products" />} />
-        <Route path="/admin/reports" element={<AdminDashboardPage initialTab="reports" />} />
-        <Route path="/admin/payments" element={<AdminPaymentsPage />} />
-        <Route path="/admin/platform-fee" element={<AdminPlatformFeePage />} />
-        <Route path="/admin/banners" element={<AdminBannersPage />} />
+        <Route path="/" element={<UserRoute><HomePage /></UserRoute>} />
+        <Route path="/products" element={<UserRoute><ProductListPage /></UserRoute>} />
+        <Route path="/products/:id" element={<UserRoute><ProductDetailPage /></UserRoute>} />
+        <Route path="/login" element={<UserRoute><LoginPage /></UserRoute>} />
+        <Route path="/register" element={<UserRoute><RegisterPage /></UserRoute>} />
+        <Route path="/forgot-password" element={<UserRoute><ForgotPasswordPage /></UserRoute>} />
+        <Route path="/cart" element={<UserRoute><CartPage /></UserRoute>} />
+        <Route path="/wishlist" element={<UserRoute><WishlistPage /></UserRoute>} />
+        <Route path="/orders" element={<UserRoute><MyOrdersPage /></UserRoute>} />
+        <Route path="/orders/:id" element={<UserRoute><OrderDetailPage /></UserRoute>} />
+        <Route path="/chat" element={<UserRoute><ChatPage /></UserRoute>} />
+        <Route path="/seller/dashboard" element={<UserRoute><SellerDashboard /></UserRoute>} />
+        <Route path="/inspector/dashboard" element={<UserRoute><InspectorDashboard /></UserRoute>} />
+        <Route path="/admin" element={<AdminRoute><Navigate to="/admin/users" replace /></AdminRoute>} />
+        <Route path="/admin/users" element={<AdminRoute><AdminDashboardPage initialTab="users" /></AdminRoute>} />
+        <Route path="/admin/orders" element={<AdminRoute><AdminDashboardPage initialTab="orders" /></AdminRoute>} />
+        <Route path="/admin/products" element={<AdminRoute><AdminDashboardPage initialTab="products" /></AdminRoute>} />
+        <Route path="/admin/reports" element={<AdminRoute><AdminDashboardPage initialTab="reports" /></AdminRoute>} />
+        <Route path="/admin/statistics" element={<AdminRoute><AdminStatisticsPage /></AdminRoute>} />
+        <Route path="/admin/payments" element={<AdminRoute><AdminPaymentsPage /></AdminRoute>} />
+        <Route path="/admin/platform-fee" element={<AdminRoute><AdminPlatformFeePage /></AdminRoute>} />
+        <Route path="/admin/banners" element={<AdminRoute><AdminBannersPage /></AdminRoute>} />
         <Route path="/shipping/dashboard" element={<Navigate to="/shipper" replace />} />
-        <Route path="/shipper" element={<ShipperPortal />} />
-        <Route path="/shipper/login" element={<ShipperPortal />} />
+        <Route path="/shipper" element={<UserRoute><ShipperPortal /></UserRoute>} />
+        <Route path="/shipper/login" element={<UserRoute><ShipperPortal /></UserRoute>} />
       </Routes>
-      {!isShipperPortal && <Footer />}
+      {!isShipperPortal && !isAdmin && <Footer />}
     </div>
   );
 }

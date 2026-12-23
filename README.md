@@ -143,6 +143,11 @@ Backend tự tạo các tài khoản dưới đây khi khởi động. Tài kho�
 
 Các tài khoản và mật khẩu này chỉ dùng cho môi trường demo. Có thể đổi mật khẩu mặc định bằng `APP_DEMO_ACCOUNTS_PASSWORD`; giá trị mới chỉ áp dụng cho tài khoản được tạo sau đó. Tắt việc tự tạo tài khoản bằng `APP_DEMO_ACCOUNTS_ENABLED=false`.
 
+### Phân quyền tài khoản
+
+- Người dùng tự đăng ký có thể chọn vai trò **buyer** hoặc **seller**.
+- Tài khoản **inspector** và **shipper** được tạo và cấp bởi quản trị viên (admin); người dùng không thể tự đăng ký hai vai trò này.
+
 ## Chạy từng phần riêng biệt
 
 ### Backend
@@ -246,5 +251,5 @@ Backend xác minh Google ID token trước khi đăng nhập hoặc tạo tài k
 
 Đăng ký bằng email cần nhập mã OTP trước khi tạo tài khoản. Trang đăng nhập có liên kết **Quên mật khẩu?**, cho phép xác minh OTP rồi đặt mật khẩu mới. Mỗi mã có hiệu lực 5 phút, chỉ dùng được một lần, giới hạn 5 lần nhập và có thể yêu cầu mã mới mỗi 60 giây.
 
-Để gửi email OTP, cấu hình SMTP trong `.env` (Docker Compose) hoặc biến môi trường backend: `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` và `MAIL_FROM`. Nếu dùng Gmail, hãy dùng App Password cho `MAIL_PASSWORD`. Ví dụ cấu hình nằm trong [.env.example](./.env.example).
+Để gửi email OTP, cấu hình SMTP trong `.env` hoặc biến môi trường backend: `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` và `MAIL_FROM`. Backend tự đọc `.env` ở thư mục gốc khi chạy local; Docker Compose cũng dùng file này. Nếu dùng Gmail, hãy dùng App Password cho `MAIL_PASSWORD`. Ví dụ cấu hình nằm trong [.env.example](./.env.example).
 

@@ -17,6 +17,7 @@ export function RegisterPage() {
   const [error, setError] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState('');
+  const [role, setRole] = useState<'BUYER' | 'SELLER'>('BUYER');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,6 +40,7 @@ export function RegisterPage() {
         email,
         phone,
         password,
+        role,
       };
       if (!otpSent) {
         await requestRegistrationOtp(payload);
@@ -58,7 +60,7 @@ export function RegisterPage() {
     setError('');
     setLoading(true);
     try {
-      await requestRegistrationOtp({ name, email, phone, password });
+      await requestRegistrationOtp({ name, email, phone, password, role });
       setOtp('');
     } catch (err: any) {
       setError(err.message || 'Không gửi lại được mã OTP');
@@ -87,8 +89,8 @@ export function RegisterPage() {
           <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-emerald-600 to-blue-700 rounded-2xl shadow-xl shadow-emerald-600/20 mb-4">
             <Bike size={32} className="text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Tạo tài khoản buyer</h1>
-          <p className="text-gray-500 mt-1">Bắt đầu mua xe trên REBIKE</p>
+          <h1 className="text-2xl font-bold text-gray-900">Tạo tài khoản REBIKE</h1>
+          <p className="text-gray-500 mt-1">Chọn vai trò và bắt đầu sử dụng REBIKE</p>
         </div>
 
         <div className="bg-white rounded-2xl shadow-xl shadow-gray-200/50 border border-gray-100 p-8">
@@ -99,6 +101,28 @@ export function RegisterPage() {
                 <span>{error}</span>
               </div>
             )}
+
+            <fieldset disabled={otpSent}>
+              <legend className="block text-sm font-medium text-gray-700 mb-2">Vai trò</legend>
+              <div className="grid grid-cols-2 gap-3">
+                {([
+                  ['BUYER', 'Người mua'],
+                  ['SELLER', 'Người bán'],
+                ] as const).map(([value, label]) => (
+                  <label key={value} className={`flex cursor-pointer items-center justify-center rounded-xl border px-3 py-3 text-sm font-semibold transition-all ${role === value ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-gray-200 bg-gray-50 text-gray-600 hover:border-gray-300'}`}>
+                    <input
+                      type="radio"
+                      name="role"
+                      value={value}
+                      checked={role === value}
+                      onChange={() => setRole(value)}
+                      className="sr-only"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">

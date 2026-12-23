@@ -1,5 +1,6 @@
 package com.bikemarket.dto;
 
+import com.bikemarket.enums.Role;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -12,4 +13,5 @@ public class BuyerRegisterRequest {
     private String email;
     private String phone;
     private String password;
+    private Role role;
 }
