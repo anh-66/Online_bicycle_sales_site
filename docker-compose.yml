@@ -1,7 +1,10 @@
 services:
   frontend:
-    build: ./frontend
     image: rebike-frontend:latest
+    build:
+      context: ./frontend
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
     ports:
       - "3000:80"
     depends_on:
@@ -17,6 +20,14 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/rebikedatabase?allowPublicKeyRetrieval=true&sslMode=DISABLED&serverTimezone=Asia/Ho_Chi_Minh
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: "RebikeRoot_2026!"
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      MAIL_HOST: ${MAIL_HOST:-localhost}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@rebike.local}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-true}
+      MAIL_SMTP_STARTTLS: ${MAIL_SMTP_STARTTLS:-true}
     volumes:
       - uploads:/app/uploads
     depends_on:

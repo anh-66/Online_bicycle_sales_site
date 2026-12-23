@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { AlertCircle, Bike, CheckCircle2, Eye, EyeOff, Lock, Mail, Phone, User } from 'lucide-react';
-import { registerBuyer } from '../services/auth';
+import { getPostLoginPath, loginWithGoogle, registerBuyer, requestRegistrationOtp } from '../services/auth';
+import { GoogleSignInButton } from './GoogleSignInButton';
 
 export function RegisterPage() {
   const navigate = useNavigate();
@@ -14,6 +15,8 @@ export function RegisterPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [otp, setOtp] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,15 +34,47 @@ export function RegisterPage() {
 
     setLoading(true);
     try {
-      await registerBuyer({
+      const payload = {
         name,
         email,
         phone,
         password,
-      });
-      navigate('/');
+      };
+      if (!otpSent) {
+        await requestRegistrationOtp(payload);
+        setOtpSent(true);
+      } else {
+        const user = await registerBuyer(payload, otp);
+        navigate(getPostLoginPath(user));
+      }
     } catch (err: any) {
       setError(err.message || 'Đăng ký thất bại');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    setError('');
+    setLoading(true);
+    try {
+      await requestRegistrationOtp({ name, email, phone, password });
+      setOtp('');
+    } catch (err: any) {
+      setError(err.message || 'Không gửi lại được mã OTP');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleCredential = async (credential: string) => {
+    setError('');
+    setLoading(true);
+    try {
+      const user = await loginWithGoogle(credential);
+      navigate(getPostLoginPath(user));
+    } catch (err: any) {
+      setError(err.message || 'Đăng nhập Google thất bại');
     } finally {
       setLoading(false);
     }
@@ -96,6 +131,7 @@ export function RegisterPage() {
                   placeholder="email@example.com"
                   maxLength={100}
                   required
+                  readOnly={otpSent}
                   className="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-400 focus:bg-white transition-all text-sm"
                 />
               </div>
@@ -168,6 +204,36 @@ export function RegisterPage() {
               </div>
             </div>
 
+            {otpSent && (
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">Mã OTP</label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  value={otp}
+                  onChange={event => setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                  placeholder="Nhập mã 6 chữ số"
+                  required
+                  maxLength={6}
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-400 focus:bg-white transition-all text-sm tracking-[0.3em]"
+                />
+                <div className="mt-2 flex items-center justify-between text-sm">
+                  <span className="text-gray-500">Mã có hiệu lực trong 5 phút.</span>
+                  <button type="button" onClick={handleResendOtp} disabled={loading} className="font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-50">
+                    Gửi lại mã
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setOtpSent(false); setOtp(''); setError(''); }}
+                  className="mt-2 text-sm font-medium text-gray-500 hover:text-gray-700"
+                >
+                  Sửa thông tin đăng ký
+                </button>
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={loading}
@@ -179,10 +245,21 @@ export function RegisterPage() {
                   Đang đăng ký...
                 </>
               ) : (
-                'Đăng ký'
+                otpSent ? 'Xác nhận OTP và đăng ký' : 'Gửi mã OTP'
               )}
             </button>
           </form>
+
+          {!otpSent && (
+            <>
+              <div className="my-5 flex items-center gap-3 text-xs text-gray-400">
+                <div className="h-px flex-1 bg-gray-200" />
+                <span>HOẶC</span>
+                <div className="h-px flex-1 bg-gray-200" />
+              </div>
+              <GoogleSignInButton onCredential={handleGoogleCredential} disabled={loading} />
+            </>
+          )}
 
           <p className="text-center text-sm text-gray-500 mt-6">
             Đã có tài khoản?{' '}

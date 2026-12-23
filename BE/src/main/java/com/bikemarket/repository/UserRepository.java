@@ -11,5 +11,6 @@ import java.util.List;
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
     User findByEmail(String email);
+    User findByGoogleSub(String googleSub);
     List<User> findByRole(Role role);
 }

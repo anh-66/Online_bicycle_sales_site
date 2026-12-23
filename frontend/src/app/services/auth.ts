@@ -39,14 +39,60 @@ export async function login(email: string, password: string): Promise<AuthUser> 
   return user;
 }
 
+/** Sign in or create a buyer account using a Google ID token. */
+export async function loginWithGoogle(credential: string): Promise<AuthUser> {
+  const response = await fetch(`${BASE_URL}/users/google`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ credential }),
+  });
+
+  const json = await response.json();
+
+  if (!response.ok || !json.success) {
+    throw new Error(json.error || json.message || 'Đăng nhập Google thất bại');
+  }
+
+  const user: AuthUser = {
+    ...json.data,
+    phone: json.data.phone || '',
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+  window.dispatchEvent(new Event('auth-change'));
+  return user;
+}
+
+export function getPostLoginPath(user: AuthUser): string {
+  switch (user.role) {
+    case 'SELLER': return '/seller/dashboard';
+    case 'SHIPPER': return '/shipper';
+    case 'INSPECTOR': return '/inspector/dashboard';
+    case 'ADMIN': return '/admin/users';
+    default: return '/';
+  }
+}
+
 /**
  * Register buyer account — calls POST /api/users/register
  */
-export async function registerBuyer(payload: BuyerRegisterPayload): Promise<AuthUser> {
-  const response = await fetch(`${BASE_URL}/users/register`, {
+export async function requestRegistrationOtp(payload: BuyerRegisterPayload): Promise<void> {
+  const response = await fetch(`${BASE_URL}/users/register/send-otp`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
+  });
+  const json = await response.json();
+
+  if (!response.ok || !json.success) {
+    throw new Error(json.error || json.message || 'Không gửi được mã OTP');
+  }
+}
+
+export async function registerBuyer(payload: BuyerRegisterPayload, code: string): Promise<AuthUser> {
+  const response = await fetch(`${BASE_URL}/users/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...payload, code }),
   });
 
   const json = await response.json();
@@ -62,6 +108,32 @@ export async function registerBuyer(payload: BuyerRegisterPayload): Promise<Auth
   localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
   window.dispatchEvent(new Event('auth-change'));
   return user;
+}
+
+export async function requestPasswordResetOtp(email: string): Promise<void> {
+  const response = await fetch(`${BASE_URL}/users/forgot-password/send-otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+  const json = await response.json();
+
+  if (!response.ok || !json.success) {
+    throw new Error(json.error || json.message || 'Không gửi được mã OTP');
+  }
+}
+
+export async function resetPasswordWithOtp(email: string, code: string, newPassword: string): Promise<void> {
+  const response = await fetch(`${BASE_URL}/users/forgot-password/reset`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, code, newPassword }),
+  });
+  const json = await response.json();
+
+  if (!response.ok || !json.success) {
+    throw new Error(json.error || json.message || 'Không đặt lại được mật khẩu');
+  }
 }
 
 /**

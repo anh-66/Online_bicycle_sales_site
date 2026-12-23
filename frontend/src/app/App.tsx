@@ -11,6 +11,7 @@ import { ProductListPage } from './components/ProductListPage';
 import { ProductDetailPage } from './components/ProductDetailPage';
 import { LoginPage } from './components/LoginPage';
 import { RegisterPage } from './components/RegisterPage';
+import { ForgotPasswordPage } from './components/ForgotPasswordPage';
 import { SellerDashboard } from './components/SellerDashboard';
 import { CartPage } from './components/CartPage';
 import { WishlistPage } from './components/WishlistPage';
@@ -50,6 +51,7 @@ export default function App() {
         <Route path="/products/:id" element={<ProductDetailPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/cart" element={<CartPage />} />
         <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="/orders" element={<MyOrdersPage />} />

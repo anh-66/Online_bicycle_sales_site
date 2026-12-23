@@ -233,3 +233,18 @@ Khi triển khai thực tế, nên chuyển các thông tin sau sang biến môi
 - Chuỗi kết nối database
 - Các khóa hoặc thông tin xác thực khác
 
+## Đăng nhập với Google
+
+1. Tạo OAuth 2.0 Client ID loại **Web application** trong Google Cloud Console.
+2. Thêm `http://localhost:5173` và `http://localhost:3000` vào **Authorized JavaScript origins**.
+3. Khi chạy Docker Compose, sao chép `.env.example` thành `.env` ở thư mục gốc và điền Client ID vào cả `GOOGLE_CLIENT_ID` lẫn `VITE_GOOGLE_CLIENT_ID`.
+4. Khi chạy frontend bằng Vite, sao chép `frontend/.env.example` thành `frontend/.env.local` và điền Client ID. Backend cần biến môi trường `GOOGLE_CLIENT_ID`.
+
+Backend xác minh Google ID token trước khi đăng nhập hoặc tạo tài khoản buyer, đồng thời lưu Google subject để nhận diện tài khoản khi đăng nhập lần sau. Tài khoản Gmail hoặc Google Workspace có cùng email được liên kết với tài khoản hiện có. Nếu email bên thứ ba đã có tài khoản, hãy tiếp tục đăng nhập bằng email và mật khẩu.
+
+## OTP email và đặt lại mật khẩu
+
+Đăng ký bằng email cần nhập mã OTP trước khi tạo tài khoản. Trang đăng nhập có liên kết **Quên mật khẩu?**, cho phép xác minh OTP rồi đặt mật khẩu mới. Mỗi mã có hiệu lực 5 phút, chỉ dùng được một lần, giới hạn 5 lần nhập và có thể yêu cầu mã mới mỗi 60 giây.
+
+Để gửi email OTP, cấu hình SMTP trong `.env` (Docker Compose) hoặc biến môi trường backend: `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` và `MAIL_FROM`. Nếu dùng Gmail, hãy dùng App Password cho `MAIL_PASSWORD`. Ví dụ cấu hình nằm trong [.env.example](./.env.example).
+

@@ -78,6 +78,13 @@ public class UserService implements IUserService {
     return mapToDTO(userRepository.save(buyer));
   }
 
+  public void validateBuyerRegistration(BuyerRegisterRequest request) {
+    validateBuyerRegisterRequest(request);
+    if (userRepository.findByEmail(request.getEmail().trim()) != null) {
+      throw new IllegalArgumentException("Email đã tồn tại");
+    }
+  }
+
   public List<UserDTO> getAdminUsers(Role role) {
     return userRepository.findAll()
         .stream()

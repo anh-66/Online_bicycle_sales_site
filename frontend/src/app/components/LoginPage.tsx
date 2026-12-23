@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Eye, EyeOff, Mail, Lock, AlertCircle, Bike } from 'lucide-react';
-import { login } from '../services/auth';
+import { getPostLoginPath, login, loginWithGoogle } from '../services/auth';
+import { GoogleSignInButton } from './GoogleSignInButton';
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -18,20 +19,22 @@ export function LoginPage() {
 
     try {
       const user = await login(email, password);
-      // Redirect based on role
-      if (user.role === 'SELLER') {
-        navigate('/seller/dashboard');
-      } else if (user.role === 'SHIPPER') {
-        navigate('/shipper');
-      } else if (user.role === 'INSPECTOR') {
-        navigate('/inspector/dashboard');
-      } else if (user.role === 'ADMIN') {
-        navigate('/admin/users');
-      } else {
-        navigate('/');
-      }
+      navigate(getPostLoginPath(user));
     } catch (err: any) {
       setError(err.message || 'Đăng nhập thất bại');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleCredential = async (credential: string) => {
+    setError('');
+    setLoading(true);
+    try {
+      const user = await loginWithGoogle(credential);
+      navigate(getPostLoginPath(user));
+    } catch (err: any) {
+      setError(err.message || 'Đăng nhập Google thất bại');
     } finally {
       setLoading(false);
     }
@@ -118,7 +121,19 @@ export function LoginPage() {
                 'Đăng nhập'
               )}
             </button>
+            <div className="text-right">
+              <Link to="/forgot-password" className="text-sm font-medium text-blue-600 hover:text-blue-700">
+                Quên mật khẩu?
+              </Link>
+            </div>
           </form>
+
+          <div className="my-5 flex items-center gap-3 text-xs text-gray-400">
+            <div className="h-px flex-1 bg-gray-200" />
+            <span>HOẶC</span>
+            <div className="h-px flex-1 bg-gray-200" />
+          </div>
+          <GoogleSignInButton onCredential={handleGoogleCredential} disabled={loading} />
 
         </div>
 
