@@ -133,6 +133,80 @@ export interface AdminUserPayload {
   role: AdminUserRole;
 }
 
+export type SupportCategory = 'WEBSITE' | 'ORDER' | 'ACCOUNT' | 'OTHER';
+export type SupportStatus = 'OPEN' | 'ACKNOWLEDGED' | 'IN_PROGRESS' | 'WAITING_FOR_USER' | 'RESOLVED' | 'CLOSED';
+
+export interface SupportTicketEvent {
+  id: number;
+  actorType: 'USER' | 'ADMIN';
+  action: 'CREATED' | 'STATUS_CHANGED' | 'RESPONDED';
+  message?: string;
+  fromStatus?: SupportStatus;
+  toStatus?: SupportStatus;
+  createdAt: string;
+}
+
+export interface SupportTicket {
+  id: number;
+  requesterId: number;
+  requesterName?: string;
+  requesterEmail?: string;
+  category: SupportCategory;
+  subject: string;
+  description: string;
+  status: SupportStatus;
+  adminResponse?: string;
+  orderId?: number;
+  attachmentUrls?: string[];
+  createdAt: string;
+  updatedAt?: string;
+  history?: SupportTicketEvent[];
+}
+
+export interface SupportTicketPayload {
+  category: SupportCategory;
+  subject: string;
+  description: string;
+  orderId?: number;
+  attachmentUrls?: string[];
+}
+
+export async function createSupportTicket(requesterId: number, payload: SupportTicketPayload): Promise<SupportTicket> {
+  const response = await fetch(`${BASE_URL}/support?requesterId=${requesterId}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return parseApiResponse<SupportTicket>(response, 'Không gửi được yêu cầu hỗ trợ');
+}
+
+export async function fetchMySupportTickets(requesterId: number): Promise<SupportTicket[]> {
+  const response = await fetch(`${BASE_URL}/support/my?requesterId=${requesterId}`);
+  return parseApiResponse<SupportTicket[]>(response, 'Không tải được yêu cầu hỗ trợ');
+}
+
+export async function fetchAdminSupportTickets(): Promise<SupportTicket[]> {
+  const response = await fetch(`${BASE_URL}/support/admin`);
+  return parseApiResponse<SupportTicket[]>(response, 'Không tải được danh sách hỗ trợ');
+}
+
+export async function fetchSupportTicketDetail(ticketId: number): Promise<SupportTicket> {
+  const response = await fetch(`${BASE_URL}/support/${ticketId}`);
+  return parseApiResponse<SupportTicket>(response, 'Không tải được chi tiết hỗ trợ');
+}
+
+export async function updateAdminSupportTicket(
+  ticketId: number,
+  payload: { status: SupportStatus; adminResponse?: string },
+): Promise<SupportTicket> {
+  const response = await fetch(`${BASE_URL}/support/admin/${ticketId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return parseApiResponse<SupportTicket>(response, 'Không cập nhật được yêu cầu hỗ trợ');
+}
+
 export type PaymentMethod = 'COD' | 'BANK_TRANSFER' | 'CARD';
 
 export interface OrderDetailInput {

@@ -9,5 +9,6 @@ public enum NotificationType {
   REVIEW_REPLY,             // Phản hồi đánh giá
   SELLER_RATING,            // Đã được đánh giá
   PROMOTIONAL_OFFER,        // Ưu đãi khuyến mãi
-  PLATFORM_FEE_CHANGED      // Thay đổi phí sàn
+  PLATFORM_FEE_CHANGED,     // Thay đổi phí sàn
+  SUPPORT_REPLY             // Admin phản hồi yêu cầu hỗ trợ
 }

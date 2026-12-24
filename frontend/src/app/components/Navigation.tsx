@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Search, Heart, ShoppingCart, ChevronDown, Package, LogOut, ClipboardList, MessageCircle, Truck, Banknote, Users, ShoppingBag, Percent, Images } from 'lucide-react';
+import { Search, Heart, ShoppingCart, ChevronDown, Package, LogOut, ClipboardList, MessageCircle, Truck, Banknote, Users, ShoppingBag, Percent, Images, LifeBuoy } from 'lucide-react';
 import { getCurrentUser, logout, type AuthUser } from '../services/auth';
 import { fetchCartCount, fetchWishlistCount } from '../services/api';
 
@@ -157,14 +157,24 @@ function AuthSection() {
               </Link>
             )}
             {user.role !== 'ADMIN' && (
-              <Link
-                to="/chat"
-                onClick={() => setShowDropdown(false)}
-                className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 rounded-lg text-sm text-gray-700 transition-colors"
-              >
-                <MessageCircle size={16} />
-                Tin nhan
-              </Link>
+              <>
+                <Link
+                  to="/chat"
+                  onClick={() => setShowDropdown(false)}
+                  className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 rounded-lg text-sm text-gray-700 transition-colors"
+                >
+                  <MessageCircle size={16} />
+                  Tin nhan
+                </Link>
+                <Link
+                  to="/support"
+                  onClick={() => setShowDropdown(false)}
+                  className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 rounded-lg text-sm text-gray-700 transition-colors"
+                >
+                  <LifeBuoy size={16} />
+                  Hỗ trợ
+                </Link>
+              </>
             )}
             <button 
               onClick={handleLogout}

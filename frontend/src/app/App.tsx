@@ -27,6 +27,8 @@ import { AdminDashboardPage } from './components/AdminDashboardPage';
 import { AdminPlatformFeePage } from './components/AdminPlatformFeePage';
 import { AdminBannersPage } from './components/AdminBannersPage';
 import { AdminStatisticsPage } from './components/AdminStatisticsPage';
+import { AdminSupportPage } from './components/AdminSupportPage';
+import { SupportPage } from './components/SupportPage';
 
 function HomePage() {
   return (
@@ -87,6 +89,7 @@ export default function App() {
         <Route path="/orders" element={<UserRoute><MyOrdersPage /></UserRoute>} />
         <Route path="/orders/:id" element={<UserRoute><OrderDetailPage /></UserRoute>} />
         <Route path="/chat" element={<UserRoute><ChatPage /></UserRoute>} />
+        <Route path="/support" element={<UserRoute><SupportPage /></UserRoute>} />
         <Route path="/seller/dashboard" element={<UserRoute><SellerDashboard /></UserRoute>} />
         <Route path="/inspector/dashboard" element={<UserRoute><InspectorDashboard /></UserRoute>} />
         <Route path="/admin" element={<AdminRoute><Navigate to="/admin/users" replace /></AdminRoute>} />
@@ -95,6 +98,7 @@ export default function App() {
         <Route path="/admin/products" element={<AdminRoute><AdminDashboardPage initialTab="products" /></AdminRoute>} />
         <Route path="/admin/reports" element={<AdminRoute><AdminDashboardPage initialTab="reports" /></AdminRoute>} />
         <Route path="/admin/statistics" element={<AdminRoute><AdminStatisticsPage /></AdminRoute>} />
+        <Route path="/admin/support" element={<AdminRoute><AdminSupportPage /></AdminRoute>} />
         <Route path="/admin/payments" element={<AdminRoute><AdminPaymentsPage /></AdminRoute>} />
         <Route path="/admin/platform-fee" element={<AdminRoute><AdminPlatformFeePage /></AdminRoute>} />
         <Route path="/admin/banners" element={<AdminRoute><AdminBannersPage /></AdminRoute>} />

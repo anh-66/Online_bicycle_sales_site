@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router';
-import { Banknote, BarChart3, ClipboardList, Images, Package, Percent, ShoppingBag, Users } from 'lucide-react';
+import { Banknote, BarChart3, ClipboardList, Images, LifeBuoy, Package, Percent, ShoppingBag, Users } from 'lucide-react';
 import { AdminLogoutButton } from './AdminLogoutButton';
 
 const items = [
@@ -8,6 +8,7 @@ const items = [
   { label: 'Sản phẩm', to: '/admin/products', icon: Package, activePaths: ['/admin/products'] },
   { label: 'Kiểm định', to: '/admin/reports', icon: ClipboardList, activePaths: ['/admin/reports'] },
   { label: 'Thống kê', to: '/admin/statistics', icon: BarChart3, activePaths: ['/admin/statistics'] },
+  { label: 'Hỗ trợ', to: '/admin/support', icon: LifeBuoy, activePaths: ['/admin/support'] },
   { label: 'Chuyển khoản', to: '/admin/payments', icon: Banknote, activePaths: ['/admin/payments'] },
   { label: 'Phí sàn', to: '/admin/platform-fee', icon: Percent, activePaths: ['/admin/platform-fee'] },
   { label: 'Banner', to: '/admin/banners', icon: Images, activePaths: ['/admin/banners'] },

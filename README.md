@@ -227,6 +227,11 @@ Kết quả build được tạo trong thư mục `frontend/dist`.
 - Flyway được bật với `baseline-on-migrate`.
 - Các migration nằm trong `BE/src/main/resources/db/migration`.
 - Dữ liệu mẫu nằm trong `BE/src/main/resources/seed-data.sql`.
+- `BE/src/main/resources/extra-products-media.sql` bổ sung 30 sản phẩm xe đạp (ID 101-130) thuộc nhiều loại Road, MTB, Gravel, E-Bike và Race/Endurance, kèm thông số xe và ảnh mẫu.
+- Các file SQL hiện mang cú pháp PostgreSQL và phần hướng dẫn chạy cần được điều chỉnh nếu database đang dùng MySQL.
+- Chức năng hỗ trợ cho phép user gửi yêu cầu về lỗi website, tài khoản hoặc đơn hàng và xem lịch sử xử lý ticket.
+- Admin có thể xem ticket, cập nhật trạng thái (`OPEN`, `ACKNOWLEDGED`, `IN_PROGRESS`, `WAITING_FOR_USER`, `RESOLVED`, `CLOSED`) và gửi phản hồi; phản hồi được lưu vào lịch sử và tạo notification cho user.
+- Người dùng có thể đính kèm tối đa 5 ảnh minh họa cho ticket hỗ trợ; admin xem ảnh trực tiếp trong trang quản lý hỗ trợ.
 
 ## Lưu ý bảo mật
 

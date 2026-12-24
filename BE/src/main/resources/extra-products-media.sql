@@ -8,7 +8,7 @@
 --
 -- Ghi chu:
 --   - File nay tu chen seller/brand/category can thiet neu chua co.
---   - Product moi dung id 101-124 de tranh dung seed-data.sql cu.
+--   - Product moi dung id 101-130 de tranh dung seed-data.sql cu.
 --   - Muon dung anh that: thay cac gia tri media_url trong bang product_media.
 -- ============================================================
 
@@ -100,7 +100,7 @@ WHERE EXISTS (SELECT 1 FROM product WHERE product.id = media_seed.product_id)
 ON CONFLICT (id) DO NOTHING;
 
 
--- ==================== EXTRA PRODUCTS 101-124 ====================
+-- ==================== EXTRA PRODUCTS 101-130 ====================
 
 INSERT INTO product (id, title, price, total, condition_percent, status, seller_id, brand_id, category_id, created_at, updated_at) VALUES
 (101, 'Canyon Aeroad CF SLX 8 Di2 2025 size M',                         56000000, 1, 94, 'PUBLISHED', 3, 13, 1, NOW(), NOW()),
@@ -126,13 +126,19 @@ INSERT INTO product (id, title, price, total, condition_percent, status, seller_
 (121, 'BMC Fourstroke 01 Two XC race 29er',                             59000000, 1, 90, 'PUBLISHED', 4, 14, 2, NOW(), NOW()),
 (122, 'Factor LS gravel SRAM Rival XPLR AXS',                           50000000, 1, 92, 'PUBLISHED', 4, 15, 3, NOW(), NOW()),
 (123, 'Scott Solace eRide 20 dropbar e-bike',                           48000000, 1, 88, 'PUBLISHED', 5, 10, 4, NOW(), NOW()),
-(124, 'Pinarello F5 105 Di2 endurance road bike',                       36000000, 1, 89, 'PUBLISHED', 5, 1, 1, NOW(), NOW())
+(124, 'Pinarello F5 105 Di2 endurance road bike',                       36000000, 1, 89, 'PUBLISHED', 5, 1, 1, NOW(), NOW()),
+(125, 'Trek Marlin 8 hardtail mountain bike',                           18000000, 2, 84, 'PUBLISHED', 3, 3, 2, NOW(), NOW()),
+(126, 'Giant Explore E+ 2 GTS trekking e-bike',                         52000000, 1, 91, 'PUBLISHED', 3, 4, 4, NOW(), NOW()),
+(127, 'Pinarello Crossista F cyclocross carbon',                        41000000, 1, 87, 'PUBLISHED', 4, 1, 3, NOW(), NOW()),
+(128, 'Orbea Alma M-Team carbon XC race bike',                         47000000, 1, 90, 'PUBLISHED', 4, 6, 2, NOW(), NOW()),
+(129, 'Cannondale Bad Habit 2 all-mountain 29',                         39000000, 1, 83, 'PUBLISHED', 5, 7, 2, NOW(), NOW()),
+(130, 'Specialized Turbo Vado 5.0 commuter e-bike',                     68000000, 1, 94, 'PUBLISHED', 5, 2, 4, NOW(), NOW())
 ON CONFLICT (id) DO NOTHING;
 
 SELECT setval(pg_get_serial_sequence('product', 'id'), COALESCE(MAX(id), 1)) FROM product;
 
 
--- ==================== BIKE SPECS FOR PRODUCTS 101-124 ====================
+-- ==================== BIKE SPECS FOR PRODUCTS 101-130 ====================
 
 INSERT INTO bikes (id, frame_size, wheel_size, is_verified, min_rider_height, max_rider_height, max_weight_capacity_kg, weight_kg, color) VALUES
 (101, 'M (54cm)',  '700c', true,  170, 182, 110, 7.1,  'Stealth Black'),
@@ -158,11 +164,17 @@ INSERT INTO bikes (id, frame_size, wheel_size, is_verified, min_rider_height, ma
 (121, 'M (17in)',  '29"',  true,  168, 182, 130, 10.7, 'Raw Carbon'),
 (122, 'M (54cm)',  '700c', true,  170, 182, 120, 8.4,  'Metallic Silver'),
 (123, 'S (52cm)',  '700c', true,  162, 174, 120, 11.6, 'Moon Grey'),
-(124, 'M (54cm)',  '700c', true,  170, 182, 110, 8.1,  'Racing Blue')
+(124, 'M (54cm)',  '700c', true,  170, 182, 110, 8.1,  'Racing Blue'),
+(125, 'M (18in)',  '29"',  true,  168, 182, 130, 13.2, 'Volt Green'),
+(126, 'M',         '700c', true,  168, 182, 130, 23.5, 'Metallic Navy'),
+(127, 'M (54cm)',  '700c', true,  170, 182, 115, 8.7,  'Red Carbon'),
+(128, 'M (17in)',  '29"',  true,  168, 182, 130, 10.8, 'Blue/Black'),
+(129, 'L (19in)',  '29"',  true,  176, 190, 135, 14.6, 'Khaki'),
+(130, 'M',         '650b', true,  168, 182, 140, 24.2, 'Smoke')
 ON CONFLICT (id) DO NOTHING;
 
 
--- ==================== PRODUCT MEDIA FOR PRODUCTS 101-124 ====================
+-- ==================== PRODUCT MEDIA FOR PRODUCTS 101-130 ====================
 -- Doi link o cot media_url thanh link anh/video that cua ban neu muon.
 -- media_type nen la IMAGE hoac VIDEO.
 -- Moi san pham nen co 1 dong is_thumbnail = 'true'.
@@ -215,7 +227,19 @@ INSERT INTO product_media (id, product_id, media_url, media_type, is_thumbnail) 
 (1045, 123, 'https://placehold.co/1200x800/52525b/ffffff?text=Scott+Solace+eRide', 'IMAGE', 'true'),
 (1046, 123, 'https://placehold.co/1200x800/71717a/ffffff?text=Solace+E-Bike', 'IMAGE', 'false'),
 (1047, 124, 'https://placehold.co/1200x800/1d4ed8/ffffff?text=Pinarello+F5+105+Di2', 'IMAGE', 'true'),
-(1048, 124, 'https://placehold.co/1200x800/2563eb/ffffff?text=F5+Endurance', 'IMAGE', 'false')
+(1048, 124, 'https://placehold.co/1200x800/2563eb/ffffff?text=F5+Endurance', 'IMAGE', 'false'),
+(1049, 125, 'https://placehold.co/1200x800/84cc16/111827?text=Trek+Marlin+8', 'IMAGE', 'true'),
+(1050, 125, 'https://placehold.co/1200x800/a3e635/111827?text=Marlin+29', 'IMAGE', 'false'),
+(1051, 126, 'https://placehold.co/1200x800/1e3a8a/ffffff?text=Giant+Explore+E+', 'IMAGE', 'true'),
+(1052, 126, 'https://placehold.co/1200x800/1d4ed8/ffffff?text=Explore+Motor', 'IMAGE', 'false'),
+(1053, 127, 'https://placehold.co/1200x800/b91c1c/ffffff?text=Pinarello+Crossista', 'IMAGE', 'true'),
+(1054, 127, 'https://placehold.co/1200x800/dc2626/ffffff?text=Crossista+Frame', 'IMAGE', 'false'),
+(1055, 128, 'https://placehold.co/1200x800/0369a1/ffffff?text=Orbea+Alma+M-Team', 'IMAGE', 'true'),
+(1056, 128, 'https://placehold.co/1200x800/0ea5e9/111827?text=Alma+XC', 'IMAGE', 'false'),
+(1057, 129, 'https://placehold.co/1200x800/78716c/ffffff?text=Cannondale+Bad+Habit', 'IMAGE', 'true'),
+(1058, 129, 'https://placehold.co/1200x800/a8a29e/111827?text=Bad+Habit+29', 'IMAGE', 'false'),
+(1059, 130, 'https://placehold.co/1200x800/52525b/ffffff?text=Specialized+Turbo+Vado', 'IMAGE', 'true'),
+(1060, 130, 'https://placehold.co/1200x800/71717a/ffffff?text=Vado+Commuter', 'IMAGE', 'false')
 ON CONFLICT (id) DO NOTHING;
 
 DO $$
